@@ -5,251 +5,87 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Plateau Royal — Jeu de Plateau Officiel en Ligne</title>
 <meta name="description" content="Joue gratuitement à Plateau Royal, le jeu de plateau stratégique en ligne avec dés, portails, prison, calendrier de l'Avent et classement !">
+<script src="https://unpkg.com"></script>
 <style>
-*{box-sizing:border-box;user-select:none}
-body{margin:0;font-family:Arial,sans-serif;background:radial-gradient(circle,#78350f,#451a03);color:#fff;min-height:100vh;display:flex;justify-content:center;align-items:center;padding:8px}
-.hide{display:none!important}
-.panel{background:linear-gradient(180deg,#fef3c7,#fde68a);color:#451a03;border:5px solid #92400e;border-radius:20px;padding:12px;width:100%;max-width:1320px;box-shadow:0 15px 40px rgba(0,0,0,.8)}
-h1,h2,h3{margin:0 0 8px;text-align:center;font-weight:900}
-.title{font-size:2.2rem;color:#d97706;text-shadow:2px 2px 0 #451a03}
-.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:6px 0}
-input{padding:10px;border-radius:10px;border:3px solid #b45309;background:#fffbeb;color:#451a03;font-weight:bold;font-size:15px}
-button{padding:9px 14px;border:3px solid #1e293b;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer;background:#38bdf8;color:#0f172a;box-shadow:0 3px 0 #1e293b}
-button:hover:not(:disabled){transform:translateY(-2px)}
-button:disabled{opacity:.4;cursor:not-allowed}
-.green{background:#4ade80}.gold{background:#fbbf24}.red{background:#f87171;color:#fff}.gray{background:#cbd5e1}.purple{background:#c084fc}.xmas{background:linear-gradient(135deg,#ef4444,#16a34a);color:#fff}
-.av{width:60px;height:60px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:36px}
-.f0{border:4px solid #78350f}.f1{border:5px solid #f59e0b}.f2{border:5px solid #06b6d4}.f3{border:5px solid #ef4444}.f4{border:5px solid #16a34a}
-.bg1{background:#e0f2fe!important}.bg2{background:#fef08a!important}.bg3{background:#312e81!important}
-.sheet{background:#fdfbf7;border:4px solid #1e293b;border-radius:14px;padding:6px;overflow-x:auto;margin:6px 0}
-#board{display:grid;grid-template-columns:repeat(8,minmax(115px,1fr));grid-template-rows:repeat(12,88px);gap:4px}
-.cell{background:#fff;border:2px solid #334155;border-radius:8px;padding:3px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative}
-.sep-b{border-bottom:6px solid #4c1d95!important}.sep-r{border-right:6px solid #c2410c!important}.sep-t{border-top:6px solid #c2410c!important}
-.cell.landed{transform:scale(1.07);box-shadow:0 0 20px #f59e0b;z-index:10}
-.c-go{background:#dcfce7;border-color:#16a34a}.c-fin{background:#fecaca;border-color:#dc2626}.c-prison{background:#cbd5e1}.c-key{background:#fef9c3}.c-pb{background:#2563eb;color:#fff}.c-pr{background:#dc2626;color:#fff}.c-pn{background:#0f172a;color:#fff}.c-or{background:#fb923c}.c-ye{background:#fde047}.c-bl{background:#38bdf8}.c-pu{background:#7e22ce;color:#fff}.c-dep{background:#f3e8ff}
-.dir{position:absolute;top:2px;right:4px;font-size:14px;font-weight:900}
-.main-lbl{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:2px}
-.huge-ic{font-size:40px;line-height:1}.sub-txt{font-size:16px;font-weight:900}.txt-only{font-size:24px;font-weight:900}
-.pawns{display:flex;gap:2px;justify-content:center;min-height:28px}.pawn{width:28px;height:28px;border-radius:50%;border:2px solid #fff;font-size:18px;display:flex;align-items:center;justify-content:center}
-.hop{animation:hop .4s ease}@keyframes hop{50%{transform:translateY(-18px) scale(1.2)}}
-.dice-box{display:flex;align-items:center;gap:10px;background:#fff;padding:5px 14px;border-radius:14px;border:3px solid #1e293b}
-.dice{width:60px;height:60px;background:#fff;border:4px solid #1e293b;border-radius:12px;display:grid;grid-template-columns:repeat(3,1fr);padding:6px;gap:3px}
-.pip-slot{display:flex;align-items:center;justify-content:center}.pip{width:11px;height:11px;border-radius:50%;background:#0f172a}.pip.red{background:#dc2626}
-#dice-num{font-size:28px;font-weight:900;color:#d97706}
-.pulse-bonus{animation:pulse .6s infinite alternate;background:#4ade80!important}@keyframes pulse{to{transform:scale(1.07)}}
-#banner{position:fixed;top:15%;left:50%;transform:translate(-50%,-50%) scale(.7);background:#fbbf24;color:#451a03;border:4px solid #451a03;border-radius:18px;padding:10px 24px;font-weight:900;font-size:22px;z-index:150;pointer-events:none;opacity:0;transition:.3s}
-#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
-#status-bar{background:#1e293b;color:#fde047;border:3px solid #f59e0b;border-radius:12px;padding:7px;text-align:center;font-weight:900;font-size:17px;margin:4px 0}
-.pill{background:#fff;border:3px solid #78350f;border-radius:10px;padding:4px 8px;display:flex;align-items:center;gap:5px;font-size:12px}.pill.act{background:#fef08a;border-color:#d97706}
-#log{background:#451a03;color:#fef3c7;border:3px solid #78350f;border-radius:10px;padding:8px;height:75px;overflow-y:auto;font-size:13px}
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:200}
-.adv-grid{display:grid;grid-template-columns:repeat(6,1fr);gap:5px;margin:10px 0}.adv-day{padding:8px;border:2px solid #78350f;border-radius:8px;background:#fff;font-weight:bold;text-align:center;cursor:pointer}.adv-day.opened{background:#cbd5e1;opacity:.6}
+*{box-sizing:border-box;user-select:none}body{margin:0;font-family:Arial,sans-serif;background:#451a03;color:#fff;display:flex;justify-content:center;padding:8px}.hide{display:none!important}.box{background:#fef3c7;color:#451a03;border:4px solid #92400e;border-radius:18px;padding:12px;width:100%;max-width:1300px}h1,h2{text-align:center;margin:4px 0}.row{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center;margin:6px 0}input{padding:8px;border-radius:8px;border:2px solid #b45309;font-weight:bold}button{padding:8px 12px;border:2px solid #1e293b;border-radius:10px;font-weight:bold;cursor:pointer;background:#38bdf8;color:#0f172a;box-shadow:0 3px 0 #1e293b}button:disabled{opacity:.4;cursor:not-allowed}.grn{background:#4ade80}.gld{background:#fbbf24}.red{background:#f87171;color:#fff}.gry{background:#cbd5e1}.pur{background:#c084fc}.xms{background:#dc2626;color:#fff}.av{width:54px;height:54px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;font-size:32px;border:4px solid #78350f}.f1{border-color:#f59e0b}.f2{border-color:#06b6d4}.f3{border-color:#ef4444}.bg1{background:#e0f2fe!important}.bg2{background:#fef08a!important}.bg3{background:#312e81!important}#board{display:grid;grid-template-columns:repeat(8,minmax(110px,1fr));grid-template-rows:repeat(12,84px);gap:3px;background:#fff;padding:5px;border-radius:12px;border:3px solid #1e293b;overflow-x:auto}.cell{background:#fff;border:2px solid #334155;border-radius:6px;padding:2px;display:flex;flex-direction:column;justify-content:space-between;align-items:center;position:relative}.sep{border-bottom:5px solid #4c1d95!important}.sepr{border-right:5px solid #c2410c!important}.c-go{background:#dcfce7}.c-fin{background:#fecaca}.c-pr{background:#cbd5e1}.c-ky{background:#fef9c3}.c-pb{background:#2563eb;color:#fff}.c-po{background:#dc2626;color:#fff}.c-pn{background:#0f172a;color:#fff}.c-or{background:#fb923c}.c-ye{background:#fde047}.c-bl{background:#38bdf8}.c-pu{background:#7e22ce;color:#fff}.c-dp{background:#f3e8ff}.ic{font-size:36px;line-height:1}.tx{font-size:20px;font-weight:900}.pawns{display:flex;gap:2px;min-height:26px}.pawn{width:26px;height:26px;border-radius:50%;border:2px solid #fff;font-size:16px;display:flex;align-items:center;justify-content:center}.dice{width:56px;height:56px;background:#fff;border:3px solid #1e293b;border-radius:10px;display:grid;grid-template-columns:repeat(3,1fr);padding:5px;gap:2px}.dot{width:10px;height:10px;border-radius:50%;background:#0f172a;margin:auto}.dot.r{background:#dc2626}#st{background:#1e293b;color:#fde047;padding:6px;border-radius:8px;text-align:center;font-weight:bold;margin:4px 0}#log{background:#451a03;color:#fef3c7;padding:6px;border-radius:8px;height:70px;overflow-y:auto;font-size:13px}.mod{position:fixed;inset:0;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;z-index:99}.adv{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0}.aday{padding:6px;border:2px solid #78350f;border-radius:6px;background:#fff;text-align:center;font-weight:bold;cursor:pointer}.aday.op{opacity:.5;background:#cbd5e1}.pulse{animation:p .6s infinite alternate;background:#4ade80!important}@keyframes p{to{transform:scale(1.06)}}
 </style>
 </head>
 <body>
-<div id="banner">🎉 BONUS</div>
-
-<div id="v-auth" class="panel" style="max-width:480px">
-  <div class="title">👋 BIENVENUE !</div>
-  <h2>🎲 Plateau Royal</h2>
-  <div class="row" style="flex-direction:column">
-    <input id="in-u" placeholder="✏️ Ton pseudo">
-    <input id="in-p" type="password" placeholder="🔒 Mot de passe">
-  </div>
-  <div class="row">
-    <button type="button" class="green" id="b-reg">✨ Créer un compte</button>
-    <button type="button" id="b-log">🔑 Se connecter</button>
-  </div>
-  <div class="row"><button type="button" class="gray" id="b-gst">👤 Invité</button></div>
+<div id="v1" class="box" style="max-width:440px">
+  <h1>👋 BIENVENUE !</h1><h2>🎲 Plateau Royal</h2>
+  <div class="row"><input id="iu" placeholder="Pseudo"><input id="ip" type="password" placeholder="Mot de passe"></div>
+  <div class="row"><button type="button" class="grn" id="breg">✨ Créer compte</button><button type="button" id="blog">🔑 Connexion</button><button type="button" class="gry" id="bgst">👤 Invité</button></div>
 </div>
-
-<div id="v-menu" class="panel hide" style="max-width:850px">
-  <div class="row" style="justify-content:space-between;background:#fffbeb;padding:10px;border-radius:14px">
-    <div class="row">
-      <div id="m-av" class="av f0">😎</div>
-      <div><strong id="m-name">Joueur</strong><br>💎 <span id="m-diam">0.00</span> <span id="m-cb" style="color:#16a34a;font-weight:bold"></span></div>
-    </div>
-    <div class="row">
-      <button type="button" class="xmas" id="b-adv">🎄 Avent</button>
-      <button type="button" class="gold" id="b-crd">🃏 Cartes</button>
-      <button type="button" class="purple" id="b-frd">👥 Amis <span id="rqc"></span></button>
-      <button type="button" class="gray" id="b-cst">🎨 Décors</button>
-      <button type="button" class="gold" id="b-rnk">🏆 Top</button>
-      <button type="button" class="red" id="b-out">🚪</button>
-    </div>
+<div id="v2" class="box hide" style="max-width:820px">
+  <div class="row" style="justify-content:space-between;background:#fffbeb;padding:8px;border-radius:12px">
+    <div class="row"><div id="mav" class="av">😎</div><div><strong id="mnm">-</strong><br>💎 <span id="mdm">0.00</span> <span id="mcb" style="color:#16a34a;font-weight:bold"></span></div></div>
+    <div class="row"><button type="button" class="xms" id="badv">🎄 Avent</button><button type="button" class="gld" id="bcrd">🃏 Cartes</button><button type="button" class="pur" id="bfrd">👥 Amis <span id="rqc"></span></button><button type="button" class="gry" id="bcst">🎨 Décors</button><button type="button" class="gld" id="brnk">🏆 Top</button><button type="button" class="red" id="bout">🚪</button></div>
   </div>
   <h2>Bienvenue sur Plateau Royal !</h2>
-  <div class="row">
-    <button type="button" class="green" style="font-size:20px;padding:12px 30px" id="b-ply">▶️ JOUER</button>
-    <button type="button" class="gold hide" id="b-res">⏯️ Reprendre pause</button>
-  </div>
-  <div id="m-modes" class="row hide">
-    <button type="button" id="b-ai">🤖 Partie rapide 3 IA</button>
-    <button type="button" class="gold" id="b-mul">👥 Multijoueur (2 à 4 vrais joueurs)</button>
-  </div>
+  <div class="row"><button type="button" class="grn" style="font-size:18px;padding:10px 24px" id="bply">▶️ JOUER</button><button type="button" class="gld hide" id="bres">⏯️ Reprendre pause</button></div>
+  <div id="mmd" class="row hide"><button type="button" id="bai">🤖 3 IA</button><button type="button" class="gld" id="bonl">🌐 Multijoueur En Ligne (Amis)</button><button type="button" class="gry" id="bml">📱 Même écran</button></div>
 </div>
-
-<div id="v-game" class="panel hide">
-  <div class="row" style="justify-content:space-between">
-    <button type="button" class="red" id="b-stp">🛑 Stopper la partie</button>
-    <div>Tour : <strong id="g-turn">-</strong></div>
-    <div>Prison : <strong id="g-pris">🔒 Fermée</strong></div>
+<div id="v4" class="box hide" style="max-width:460px">
+  <h2>🌐 Multijoueur En Ligne</h2>
+  <div class="row" style="flex-direction:column;background:#fffbeb;padding:10px;border-radius:10px">
+    <button type="button" class="grn" id="bhst">🏠 Créer un salon</button>
+    <div id="hinf" class="hide" style="text-align:center;margin-top:6px">Code : <strong id="rcd" style="font-size:22px;color:#d97706">----</strong><div id="llst">En attente...</div><button type="button" class="gld" id="bstonl">🚀 Lancer</button></div>
   </div>
-  <div id="status-bar">🎮 Au tour de Joueur !</div>
-  <div id="g-players" class="row"></div>
-  <div class="sheet"><div id="board"></div></div>
-  <div class="row">
-    <div class="dice-box"><div id="dice" class="dice"></div><div id="dice-num">6</div></div>
-    <button type="button" id="btn-dice" class="gold" style="font-size:19px">🎲 Lancer le dé</button>
-  </div>
+  <div class="row" style="background:#fffbeb;padding:10px;border-radius:10px"><input id="icd" placeholder="Code 4 chiffres" maxlength="4" style="width:130px;text-align:center"><button type="button" id="bjn">🔗 Rejoindre</button></div>
+  <div class="row"><button type="button" class="gry" id="blbk">⬅️ Retour</button></div>
+</div>
+<div id="v3" class="box hide">
+  <div class="row" style="justify-content:space-between"><button type="button" class="red" id="bstp">🛑 Stopper</button><div>Tour : <strong id="gtr">-</strong></div><div>Prison : <strong id="gpr">🔒 Fermée</strong></div></div>
+  <div id="st">🎮 Au tour de Joueur !</div>
+  <div id="gpl" class="row"></div>
+  <div id="board"></div>
+  <div class="row"><div id="dice" class="dice"></div><strong id="dnum" style="font-size:26px;color:#d97706">6</strong><button type="button" id="bdic" class="gld" style="font-size:18px">🎲 Lancer le dé</button></div>
   <div id="log"></div>
 </div>
-
-<div id="mod-stop" class="modal hide"><div class="panel" style="max-width:400px"><h2>🛑 Stopper la partie</h2><p style="text-align:center">Demande à tous : pause sauvegardée ou arrêt ?</p><div class="row"><button type="button" class="gold" id="b-pau">⏸️ Pause (Sauvegarder)</button><button type="button" class="red" id="b-end">⏹️ Arrêter</button></div><div class="row"><button type="button" class="gray" id="b-can">Continuer</button></div></div></div>
-<div id="mod-adv" class="modal hide"><div class="panel" style="max-width:460px"><h2>🎄 Calendrier Avent</h2><p style="text-align:center">1 boîte/jour (5% Carte Noël = +50 pts au départ)</p><div id="adv-g" class="adv-grid"></div><div id="adv-r" style="text-align:center;font-weight:bold"></div><div class="row"><button type="button" class="gray" id="c-adv">Fermer</button></div></div></div>
-<div id="mod-crd" class="modal hide"><div class="panel" style="max-width:420px"><h2>🃏 Mes Cartes</h2><div id="crd-l" class="row"></div><div class="row"><button type="button" class="gray" id="c-crd">Fermer</button></div></div></div>
-<div id="mod-frd" class="modal hide"><div class="panel" style="max-width:420px"><h2>👥 Amis</h2><div class="row"><input id="in-frd" placeholder="Pseudo"><button type="button" class="green" id="b-srq">Demander</button></div><div id="req-l"></div><hr><div id="frd-l"></div><div class="row"><button type="button" class="gray" id="c-frd">Fermer</button></div></div></div>
-<div id="mod-cst" class="modal hide"><div class="panel" style="max-width:480px"><h2>🎨 Décors (<span id="c-dm">0</span> 💎)</h2><div class="row" id="c-av"></div><div class="row" id="c-fr"></div><div class="row" id="c-bg"></div><div class="row"><button type="button" class="gray" id="c-cst">Fermer</button></div></div></div>
-<div id="mod-rnk" class="modal hide"><div class="panel" style="max-width:420px"><h2>🏆 Classement</h2><div id="rnk-l"></div><div class="row"><button type="button" class="gray" id="c-rnk">Fermer</button></div></div></div>
-<div id="mod-shp" class="modal hide"><div class="panel" style="max-width:380px"><h2>🏠 Boutique (<span id="s-pt">0</span> pts)</h2><div class="row" style="flex-direction:column"><button type="button" id="b-sh">🛡️ Bouclier (25 pts)</button><button type="button" id="b-pk">🃏 Paquet cartes (100 pts)</button><button type="button" class="gold" id="b-lk">📦 Bloc chanceux (250 pts)</button><button type="button" class="gray" id="c-shp">Quitter</button></div></div></div>
+<div id="mstp" class="mod hide"><div class="box" style="max-width:380px"><h2>🛑 Stopper</h2><div class="row"><button type="button" class="gld" id="bpau">⏸️ Pause (Sauvegarder)</button><button type="button" class="red" id="bend">⏹️ Arrêter</button><button type="button" class="gry" onclick="cls('mstp')">Continuer</button></div></div></div>
+<div id="madv" class="mod hide"><div class="box" style="max-width:440px"><h2>🎄 Avent (5% Carte Noël = +50pts)</h2><div id="advg" class="adv"></div><div id="advr" style="text-align:center;font-weight:bold"></div><div class="row"><button type="button" class="gry" onclick="cls('madv')">Fermer</button></div></div></div>
+<div id="mcrd" class="mod hide"><div class="box" style="max-width:400px"><h2>🃏 Mes Cartes</h2><div id="crdl" class="row"></div><div class="row"><button type="button" class="gry" onclick="cls('mcrd')">Fermer</button></div></div></div>
+<div id="mfrd" class="mod hide"><div class="box" style="max-width:400px"><h2>👥 Amis</h2><div class="row"><input id="ifrd" placeholder="Pseudo"><button type="button" class="grn" id="bsrq">Demander</button></div><div id="rql"></div><hr><div id="frl"></div><div class="row"><button type="button" class="gry" onclick="cls('mfrd')">Fermer</button></div></div></div>
+<div id="mcst" class="mod hide"><div class="box" style="max-width:440px"><h2>🎨 Décors (<span id="cdm">0</span> 💎)</h2><div class="row" id="cav"></div><div class="row" id="cfr"></div><div class="row" id="cbg"></div><div class="row"><button type="button" class="gry" onclick="cls('mcst')">Fermer</button></div></div></div>
+<div id="mrnk" class="mod hide"><div class="box" style="max-width:400px"><h2>🏆 Classement Mondial</h2><div id="rnkl"></div><div class="row"><button type="button" class="gry" onclick="cls('mrnk')">Fermer</button></div></div></div>
+<div id="mshp" class="mod hide"><div class="box" style="max-width:360px"><h2>🏠 Boutique (<span id="spt">0</span> pts)</h2><div class="row" style="flex-direction:column"><button type="button" onclick="buy('sh',25)">🛡️ Bouclier (25 pts)</button><button type="button" onclick="buy('pk',100)">🃏 Carte Yin-Yang (100 pts)</button><button type="button" class="gld" onclick="buy('lk',250)">📦 Bloc chanceux (250 pts)</button><button type="button" class="gry" onclick="cls('mshp');nxt()">Quitter</button></div></div></div>
 <script>
-var me=null,db=JSON.parse(localStorage.getItem("pr_gh")||"{}"),pls=[],turn=0,openP=false,busy=false,over=false,jumpIdx=-1,landIdx=-1,bonusRoll=null;
+var BLOB="https://jsonblob.com",db={},me=null,pls=[],trn=0,opn=false,bsy=false,ovr=false,bon=null,net="off",peer=null,conns=[],hConn=null,slot=0;
+function $(i){return document.getElementById(i)}function cls(i){$(i).classList.add("hide")}function shw(i){["v1","v2","v3","v4"].forEach(function(x){$(x).classList.add("hide")});$(i).classList.remove("hide")}
+function ldC(cb){fetch(BLOB).then(function(r){return r.ok?r.json():null}).then(function(d){if(d)db=Object.assign(db,d);if(cb)cb()}).catch(function(){if(cb)cb()})}
+function svC(){try{localStorage.setItem("pr12",JSON.stringify(db))}catch(e){}fetch(BLOB,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(db)}).catch(function(){})}
+try{db=JSON.parse(localStorage.getItem("pr12")||"{}")}catch(e){}ldC();
+function sv(){if(me&&!me.g){db[me.n]=me;svC()}upM()}
+function upM(){$("mnm").textContent=me.n;$("mdm").textContent=me.d.toFixed(2);$("mav").textContent=me.a;$("mav").className="av "+me.f+" "+(me.b||"");$("mcb").textContent=me.eq==="xmas"?"🎄 +50pts":"";$("rqc").textContent=me.rq.length?"("+me.rq.length+")":"";if(me.pz)$("bres").classList.remove("hide");else $("bres").classList.add("hide")}
 
-var RAW=[
-  {r:1,col:1,t:"go",ic:"🚩",l:"GO",c:"c-go",d:"➡️"},{r:1,col:2,t:"pts",v:10,ic:"",l:"+10",c:"",d:"➡️"},{r:1,col:3,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"➡️"},{r:1,col:4,t:"pts",v:5,ic:"",l:"+5",c:"",d:"➡️"},{r:1,col:5,t:"poop",ic:"💩",l:"",c:"",d:"➡️"},{r:1,col:6,t:"dots",ic:"🟢🔴",l:"",c:"",d:"➡️"},{r:1,col:7,t:"mb",ic:"📦",l:"?",c:"",d:"➡️"},{r:1,col:8,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},
-  {r:2,col:1,t:"prison",ic:"🔒",l:"",c:"c-prison",d:"⬆️"},{r:2,col:2,t:"arrow",ic:"⬆️",l:"",c:"",d:"⬆️"},{r:2,col:3,t:"pts",v:5,ic:"",l:"+5",c:"",d:"⬅️"},{r:2,col:4,t:"pts",v:-10,ic:"",l:"-10",c:"",d:"⬅️"},{r:2,col:5,t:"key",ic:"🔑",l:"",c:"c-key",d:"⬅️"},{r:2,col:6,t:"pts",v:20,ic:"",l:"20",c:"",d:"⬅️"},{r:2,col:7,t:"mc",ic:"🃏",l:"?",c:"",d:"⬅️"},{r:2,col:8,t:"pts",v:30,ic:"🏆",l:"",c:"",d:"⬇️"},
-  {r:3,col:1,t:"pts",v:10,ic:"",l:"+10",c:"sep-b",d:"➡️"},{r:3,col:2,t:"mc",ic:"🃏",l:"?",c:"sep-b",d:"➡️"},{r:3,col:3,t:"pts",v:10,ic:"",l:"+10",c:"sep-b",d:"➡️"},{r:3,col:4,t:"pts",v:10,ic:"",l:"+10",c:"sep-b",d:"➡️"},{r:3,col:5,t:"pts",v:-20,ic:"",l:"-20",c:"sep-b",d:"➡️"},{r:3,col:6,t:"pts",v:-5,ic:"",l:"-5",c:"sep-b",d:"➡️"},{r:3,col:7,t:"pts",v:5,ic:"",l:"+5",c:"sep-b",d:"➡️"},{r:3,col:8,t:"pb",ic:"🔵",l:"",c:"c-pb sep-b",d:"⬇️"},
-  {r:4,col:1,t:"pb",ic:"🔵",l:"",c:"c-pb",d:"⬇️"},{r:4,col:2,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"⬅️"},{r:4,col:3,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"⬅️"},{r:4,col:4,t:"dep",ic:"↩️",l:"Départ",c:"c-dep",d:"⬅️"},{r:4,col:5,t:"door",ic:"🚪",l:"",c:"c-dep",d:"⬅️"},{r:4,col:6,t:"dep",ic:"↩️",l:"Départ",c:"c-dep",d:"⬅️"},{r:4,col:7,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"⬅️"},{r:4,col:8,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"⬅️"},
-  {r:5,col:1,t:"pr",ic:"🔴",l:"",c:"c-pr sep-b",d:"➡️"},{r:5,col:2,t:"pts",v:-5,ic:"",l:"-5",c:"sep-b",d:"➡️"},{r:5,col:3,t:"pts",v:-5,ic:"",l:"-5",c:"sep-b",d:"➡️"},{r:5,col:4,t:"pts",v:-10,ic:"",l:"-10",c:"sep-b",d:"➡️"},{r:5,col:5,t:"pts",v:-50,ic:"",l:"-50",c:"sep-b",d:"➡️"},{r:5,col:6,t:"pts",v:-10,ic:"",l:"-10",c:"sep-b",d:"➡️"},{r:5,col:7,t:"pts",v:1,ic:"",l:"+1",c:"sep-b",d:"➡️"},{r:5,col:8,t:"shop",ic:"🏠",l:"",c:"sep-b",d:"⬇️"},
-  {r:6,col:1,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},{r:6,col:2,t:"pts",v:8,ic:"",l:"+8",c:"",d:"⬅️"},{r:6,col:3,t:"pts",v:-1,ic:"",l:"-1",c:"",d:"⬅️"},{r:6,col:4,t:"pts",v:1,ic:"",l:"+1",c:"",d:"⬅️"},{r:6,col:5,t:"pts",v:4,ic:"",l:"4",c:"",d:"⬅️"},{r:6,col:6,t:"pn",ic:"⚫",l:"",c:"c-pn",d:"⬅️"},{r:6,col:7,t:"mc",ic:"🃏",l:"?",c:"",d:"⬅️"},{r:6,col:8,t:"pts",v:20,ic:"",l:"+20",c:"",d:"⬅️"},
-  {r:7,col:1,t:"pts",v:5,ic:"",l:"+5",c:"",d:"➡️"},{r:7,col:2,t:"mc",ic:"🃏",l:"?",c:"",d:"➡️"},{r:7,col:3,t:"arrow",ic:"➡️",l:"",c:"",d:"➡️"},{r:7,col:4,t:"pts",v:20,ic:"",l:"+20",c:"",d:"➡️"},{r:7,col:5,t:"pts",v:20,ic:"",l:"+20",c:"",d:"➡️"},{r:7,col:6,t:"pts",v:5,ic:"",l:"+5",c:"",d:"➡️"},{r:7,col:7,t:"pts",v:5,ic:"",l:"+5",c:"",d:"➡️"},{r:7,col:8,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},
-  {r:8,col:1,t:"shop",ic:"🏠",l:"",c:"c-or sep-t",d:"⬇️"},{r:8,col:2,t:"pts",v:25,ic:"",l:"+25",c:"c-ye sep-t",d:"➡️"},{r:8,col:3,t:"pts",v:25,ic:"",l:"+25",c:"c-ye sep-t sep-r",d:"⬇️"},{r:8,col:4,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},{r:8,col:5,t:"poop",ic:"💩",l:"",c:"",d:"➡️"},{r:8,col:6,t:"pts",v:-50,ic:"",l:"-50",c:"",d:"➡️"},{r:8,col:7,t:"mb",ic:"📦",l:"?",c:"",d:"➡️"},{r:8,col:8,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},
-  {r:9,col:1,t:"pts",v:-5,ic:"",l:"-5",c:"c-or",d:"⬆️"},{r:9,col:2,t:"pts",v:25,ic:"",l:"+25",c:"c-ye",d:"⬇️"},{r:9,col:3,t:"pts",v:-50,ic:"",l:"-50",c:"c-ye sep-r",d:"⬇️"},{r:9,col:4,t:"arrow",ic:"➡️",l:"",c:"",d:"➡️"},{r:9,col:5,t:"yy",ic:"☯️",l:"",c:"c-yy",d:"➡️"},{r:9,col:6,t:"pts",v:20,ic:"",l:"+20",c:"",d:"➡️"},{r:9,col:7,t:"arrow",ic:"⬆️",l:"",c:"",d:"➡️"},{r:9,col:8,t:"arrow",ic:"⬇️",l:"",c:"",d:"⬇️"},
-  {r:10,col:1,t:"pts",v:-5,ic:"",l:"-5",c:"c-or",d:"⬆️"},{r:10,col:2,t:"pts",v:-5,ic:"",l:"-5",c:"c-or",d:"⬅️"},{r:10,col:3,t:"pts",v:15,ic:"",l:"+15",c:"c-bl sep-r",d:"⬇️"},{r:10,col:4,t:"mc",ic:"🃏",l:"?",c:"",d:"➡️"},{r:10,col:5,t:"pts",v:10,ic:"",l:"+10",c:"",d:"➡️"},{r:10,col:6,t:"pts",v:3,ic:"",l:"3",c:"",d:"➡️"},{r:10,col:7,t:"pr",ic:"🔴",l:"",c:"c-pr",d:"➡️"},{r:10,col:8,t:"pts",v:-5,ic:"",l:"-5",c:"",d:"⬇️"},
-  {r:11,col:1,t:"pts",v:-10,ic:"",l:"-10",c:"c-or",d:"⬆️"},{r:11,col:2,t:"pn",ic:"⚫",l:"",c:"c-pn",d:"⬅️"},{r:11,col:3,t:"pts",v:5,ic:"",l:"+5",c:"c-bl sep-r",d:"⬇️"},{r:11,col:4,t:"heart",ic:"❤️",l:"",c:"",d:"➡️"},{r:11,col:5,t:"pts",v:-25,ic:"",l:"-25",c:"",d:"➡️"},{r:11,col:6,t:"pts",v:100,ic:"",l:"+100",c:"",d:"➡️"},{r:11,col:7,t:"pts",v:20,ic:"",l:"+20",c:"",d:"➡️"},{r:11,col:8,t:"pts",v:-50,ic:"",l:"-50",c:"",d:"⬇️"},
-  {r:12,col:1,t:"pts",v:20,ic:"",l:"+20",c:"c-pu",d:"➡️"},{r:12,col:2,t:"pts",v:30,ic:"",l:"+30",c:"c-pu",d:"➡️"},{r:12,col:3,t:"pts",v:50,ic:"",l:"+50",c:"c-pu sep-r",d:"➡️"},{r:12,col:4,t:"dep",ic:"↩️",l:"Départ",c:"c-dep",d:"➡️"},{r:12,col:5,t:"mb",ic:"📦",l:"?",c:"",d:"➡️"},{r:12,col:6,t:"dep",ic:"↩️",l:"Départ",c:"c-dep",d:"➡️"},{r:12,col:7,t:"pts",v:-100,ic:"",l:"-100",c:"",d:"➡️"},{r:12,col:8,t:"fin",ic:"🏁",l:"FIN",c:"c-fin",d:"🏆"}
-];
-
-var PATH=[];for(var r=1;r<=12;r++){var row=RAW.filter(function(x){return x.r===r});row.sort(function(a,b){return(r%2===1)?(a.col-b.col):(b.col-a.col)});PATH=PATH.concat(row)}
-function $(i){return document.getElementById(i)}
-function shw(i){["v-auth","v-menu","v-game"].forEach(function(v){$(v).classList.add("hide")});$(i).classList.remove("hide")}
-function ban(t){var b=$("banner");b.textContent=t;b.classList.add("show");setTimeout(function(){b.classList.remove("show")},2000)}
-function stt(t){$("status-bar").textContent=t}
-function dDice(n){var m={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},d=$("dice");d.innerHTML="";for(var i=0;i<9;i++){var s=document.createElement("div");s.className="pip-slot";if(m[n].indexOf(i)>=0){var p=document.createElement("div");p.className="pip"+(n===1||n===6?" red":"");s.appendChild(p)}d.appendChild(s)}$("dice-num").textContent=n}
-function sv(){if(me&&!me.g){db[me.n]=me;localStorage.setItem("pr_gh",JSON.stringify(db))}upM()}
-function upM(){$("m-name").textContent=me.n;$("m-diam").textContent=me.d.toFixed(2);$("m-av").textContent=me.a;$("m-av").className="av "+me.f+" "+(me.b||"");$("m-cb").textContent=me.eq==="xmas"?"🎄 +50pts":"";$("rqc").textContent=me.rq.length?"("+me.rq.length+")":"";if(me.pz)$("b-res").classList.remove("hide");else $("b-res").classList.add("hide")}
-
-$("b-reg").onclick=function(){var u=$("in-u").value.trim(),p=$("in-p").value.trim();if(!u||!p)return alert("Écris pseudo et mot de passe !");if(db[u])return alert("Pseudo pris !");me={n:u,p:p,g:false,d:0,s:0,a:"😎",f:"f0",b:"",ow:["😎","f0"],fr:[],rq:[],cd:[],eq:null,av:[],pz:null};sv();shw("v-menu")};
-$("b-log").onclick=function(){var u=$("in-u").value.trim(),p=$("in-p").value.trim();if(!db[u]||db[u].p!==p)return alert("Compte ou mot de passe faux !");me=db[u];upM();shw("v-menu")};
-$("b-gst").onclick=function(){me={n:"Invité",g:true,d:0,s:0,a:"😎",f:"f0",b:"",ow:["😎","f0"],fr:[],rq:[],cd:[],eq:null,av:[],pz:null};upM();shw("v-menu")};
-$("b-out").onclick=function(){shw("v-auth")};$("b-ply").onclick=function(){$("m-modes").classList.remove("hide")};
-$("c-adv").onclick=function(){$("mod-adv").classList.add("hide")};$("c-crd").onclick=function(){$("mod-crd").classList.add("hide")};
-$("c-frd").onclick=function(){$("mod-frd").classList.add("hide")};$("c-cst").onclick=function(){$("mod-cst").classList.add("hide")};
-$("c-rnk").onclick=function(){$("mod-rnk").classList.add("hide")};$("c-shp").onclick=function(){$("mod-shp").classList.add("hide");nxt()};
-
-$("b-adv").onclick=function(){var g=$("adv-g");g.innerHTML="";$("adv-r").textContent="";var td=Math.min(24,new Date().getDate());for(var i=1;i<=24;i++)(function(d){var c=document.createElement("div");var op=me.av.indexOf(d)>=0;c.className="adv-day"+(op?" opened":"");c.textContent=op?"✅":"🎁"+d;c.onclick=function(){if(op)return;if(d!==td)return alert("Ouvre la case du jour ("+td+") !");me.av.push(d);if(Math.random()<0.05){if(me.cd.indexOf("xmas")<0)me.cd.push("xmas");$("adv-r").textContent="🎄 5% ! CARTE DE NOËL GAGNÉE !"}else{me.d+=0.25;$("adv-r").textContent="💎 +0.25 Diamant !"}sv();$("b-adv").onclick()};g.appendChild(c)})(i);$("mod-adv").classList.remove("hide")};
-$("b-crd").onclick=function(){var l=$("crd-l");l.innerHTML=me.cd.length?"":"Aucune carte. Ouvre le Calendrier Avent !";if(me.cd.indexOf("xmas")>=0){var b=document.createElement("button");b.className=me.eq==="xmas"?"green":"gold";b.textContent=me.eq==="xmas"?"✅ Carte Noël Équipée (+50 pts)":"🎄 Équiper Carte Noël (+50 pts départ)";b.onclick=function(){me.eq=me.eq==="xmas"?null:"xmas";sv();$("b-crd").onclick()};l.appendChild(b)}$("mod-crd").classList.remove("hide")};
-
-$("b-frd").onclick=function(){
-  var rl=$("req-l");rl.innerHTML="";
-  if(!me.rq.length)rl.textContent="Aucune demande";
-  me.rq.forEach(function(r){var d=document.createElement("div");d.textContent=r+" ";var b=document.createElement("button");b.className="green";b.textContent="✅ Accepter";b.onclick=function(){me.rq=me.rq.filter(function(x){return x!==r});me.fr.push(r);if(db[r])db[r].fr.push(me.n);sv();$("b-frd").onclick()};d.appendChild(b);rl.appendChild(d)});
-  $("frd-l").textContent=me.fr.join(", ")||"Aucun ami";
-  $("mod-frd").classList.remove("hide");
-};
-$("b-srq").onclick=function(){var t=$("in-frd").value.trim();if(!db[t]||t===me.n)return alert("Joueur introuvable !");if(db[t].rq.indexOf(me.n)<0)db[t].rq.push(me.n);localStorage.setItem("pr_gh",JSON.stringify(db));alert("Demande envoyée !");$("in-frd").value=""};
-
-$("b-cst").onclick=function(){
-  $("c-dm").textContent=me.d.toFixed(2);
-  var avs=[["😎",0],["🦊",1],["🐉",1],["👑",2],["🎅",2],["🦄",2]],frs=[["f0","Base",0],["f1","Or 1💎",1],["f2","Diamant 2💎",2],["f3","Feu 3💎",3],["f4","Vert 3💎",3]],bgs=[["","Blanc",0],["bg1","Neige 1💎",1],["bg2","Or 2💎",2],["bg3","Nuit 3💎",3]];
-$("c-av").innerHTML="";avs.forEach(function(x){var b=document.createElement("button");b.textContent=x[0]+(x[1]?" "+x[1]+"💎":"");b.onclick=function(){if(me.ow.indexOf(x[0])>=0)me.a=x[0];else if(me.d>=x[1]){me.d-=x[1];me.ow.push(x[0]);me.a=x[0]}else return alert("Pas assez de 💎");sv();$("b-cst").onclick()};$("c-av").appendChild(b)});
-$("c-fr").innerHTML="";frs.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.onclick=function(){if(me.ow.indexOf(x[0])>=0)me.f=x[0];else if(me.d>=x[2]){me.d-=x[2];me.ow.push(x[0]);me.f=x[0]}else return alert("Pas assez de 💎");sv();$("b-cst").onclick()};$("c-fr").appendChild(b)});
-$("c-bg").innerHTML="";bgs.forEach(function(x){var b=document.createElement("button");b.textContent=x[1];b.onclick=function(){if(!x[0]||me.ow.indexOf(x[0])>=0)me.b=x[0];else if(me.d>=x[2]){me.d-=x[2];me.ow.push(x[0]);me.b=x[0]}else return alert("Pas assez de 💎");sv();$("b-cst").onclick()};$("c-bg").appendChild(b)});
-$("mod-cst").classList.remove("hide");
-};
-$("b-rnk").onclick=function(){
-var a=Object.values(db).sort(function(x,y){return(y.d1e3+y.s)-(x.d1e3+x.s)});
-var rl=$("rnk-l");rl.innerHTML="";
-if(!a.length)rl.textContent="Aucun joueur";
-a.forEach(function(x,i){var d=document.createElement("div");d.textContent="#"+(i+1)+" "+x.a+" "+x.n+" — "+x.d.toFixed(2)+"💎 ("+x.s+"pts)";rl.appendChild(d)});
-$("mod-rnk").classList.remove("hide");
-};
-$("b-stp").onclick=function(){$("mod-stop").classList.remove("hide")};$("b-can").onclick=function(){$("mod-stop").classList.add("hide")};
-$("b-pau").onclick=function(){me.pz={pls:pls,turn:turn,openP:openP,bonusRoll:bonusRoll};sv();$("mod-stop").classList.add("hide");busy=false;shw("v-menu");ban("⏸️ Sauvegardé en PAUSE !")};
-$("b-end").onclick=function(){me.pz=null;sv();$("mod-stop").classList.add("hide");busy=false;shw("v-menu");ban("⏹️ Partie arrêtée !")};
-$("b-res").onclick=function(){var g=me.pz;pls=g.pls;turn=g.turn;openP=g.openP;bonusRoll=g.bonusRoll;me.pz=null;sv();over=false;busy=false;shw("v-game");drw()};
-$("b-ai").onclick=function(){go("ai")};$("b-mul").onclick=function(){go("ml")};
-function go(m){
-openP=false;over=false;busy=false;turn=0;jumpIdx=-1;landIdx=-1;bonusRoll=null;
-var cl=["#ef4444","#3b82f6","#22c55e","#f59e0b"],sp=me.eq==="xmas"?50:0;
-if(m==="ai")pls=[{n:me.n,ai:false,pos:0,pt:sp,sh:0,hf:0,yy:false,al:null,c:cl[0],a:me.a},{n:"Bot 1",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl[1],a:"🤖"},{n:"Bot 2",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl[2],a:"👾"},{n:"Bot 3",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl[3],a:"🛸"}];
-else{var n=Math.min(4,Math.max(2,parseInt(prompt("Combien de vrais joueurs ? (2-4)","2"))||2));pls=[];for(var i=0;i<n;i++)pls.push({n:i?prompt("Nom J"+(i+1),"J"+(i+1))||"J"+(i+1):me.n,ai:false,pos:0,pt:i?0:sp,sh:0,hf:0,yy:false,al:null,c:cl[i],a:i?"👤":me.a})}
-$("log").innerHTML="";dDice(6);stt("🎮 Au tour de "+pls[0].n+" !");shw("v-game");drw();
-}
-function drw(){
-$("g-turn").textContent=pls[turn].n;$("g-pris").textContent=openP?"🔓 Ouverte":"🔒 Fermée";
-var b=$("btn-dice");b.disabled=pls[turn].ai||over||busy;b.textContent=bonusRoll?"🎲 RELANCER LE DÉ (Fais 6 !)":"🎲 Lancer le dé ("+pls[turn].n+")";
-if(bonusRoll)b.classList.add("pulse-bonus");else b.classList.remove("pulse-bonus");
-var gp=$("g-players");gp.innerHTML="";
-pls.forEach(function(p,i){
-var pill=document.createElement("div");pill.className="pill"+(i===turn?" act":"");
-pill.textContent=p.a+" "+p.n+" : "+p.pt+"pts | 🛡️"+p.sh+(p.yy?" | ☯️":"")+(p.al!==null?" | ❤️"+pls[p.al].n:"");
-gp.appendChild(pill);
-});
-var g=$("board");g.innerHTML="";
-PATH.forEach(function(c,i){
-var d=document.createElement("div");d.className="cell "+c.c+(i===landIdx?" landed":"");d.style.gridRow=c.r;d.style.gridColumn=c.col;
-var dir=document.createElement("span");dir.className="dir";dir.textContent=c.d;d.appendChild(dir);
-var lbl=document.createElement("div");lbl.className="main-lbl";
-if(c.ic){var ic=document.createElement("span");ic.className="huge-ic";ic.textContent=c.ic;lbl.appendChild(ic)}
-if(c.l){var tx=document.createElement("span");tx.className=c.ic?"sub-txt":"txt-only";tx.textContent=c.l;lbl.appendChild(tx)}
-d.appendChild(lbl);
-var pws=document.createElement("div");pws.className="pawns";
-pls.forEach(function(p,k){if(p.pos===i){var pw=document.createElement("span");pw.className="pawn"+(k===jumpIdx?" hop":"");pw.style.background=p.c;pw.textContent=p.a;pws.appendChild(pw)}});
-d.appendChild(pws);g.appendChild(d);
-});
-}
-function lg(t){var d=document.createElement("div");d.textContent=t;$("log").prepend(d)}
-function pt(p,v){p.pt+=v;if(p.al!==null)pls[p.al].pt+=v}
-$("btn-dice").onclick=roll;
-function roll(){
-if(over||busy)return;busy=true;jumpIdx=-1;landIdx=-1;drw();
-var p=pls[turn],d=Math.floor(Math.random()*6)+1;dDice(d);
-if(bonusRoll){
-var tp=bonusRoll;bonusRoll=null;
-if(tp==="mb"){if(d===6){lg("📦 6 ! +1/4 💎");ban("💎 +1/4 DIAMANT !");if(turn===0){me.d+=.25;sv()}}else lg("📦 "+d+" (raté)")}
-if(tp==="mc"){if(d===6){p.hf+=.5;if(p.hf>=1){p.yy=true;lg("🃏 Carte Yin-Yang ☯️ !");ban("☯️ YIN-YANG !")}else lg("🃏 1/2 Carte !")}else lg("🃏 "+d+" (raté)")}
-drw();setTimeout(nxt,1100);return;
-}
-lg("🎲 "+p.n+" fait "+d+" !");stt("🎲 "+p.n+" fait "+d+" !");setTimeout(function(){stp(p,d)},450);
-}
-function stp(p,lf){
-if(lf<=0){jumpIdx=-1;landIdx=p.pos;drw();setTimeout(function(){res(p)},500);return}
-var nx=p.pos+1;if(nx>=PATH.length){stp(p,0);return}
-var pi=PATH.findIndex(function(x){return x.t==="prison"});
-if(!openP&&p.pos<pi&&nx>=pi){jumpIdx=-1;landIdx=p.pos;lg("🔒 Prison fermée ! Clé 🔑 requise.");ban("🔒 PRISON FERMÉE !");drw();setTimeout(function(){res(p)},900);return}
-p.pos=nx;jumpIdx=turn;drw();
-var c=PATH[p.pos];
-if(c.t==="pb"||c.t==="pr"||c.t==="pn"){for(var i=0;i<PATH.length;i++)if(PATH[i].t===c.t&&i!==p.pos){setTimeout(function(){p.pos=i;jumpIdx=turn;landIdx=i;lg("🌀 Portail obligatoire !");ban("🌀 PORTAIL !");drw();setTimeout(function(){stp(p,lf-1)},500)},450);return}}
-setTimeout(function(){stp(p,lf-1)},450);
-}
-function res(p){
-var c=PATH[p.pos];jumpIdx=-1;landIdx=p.pos;
-if(c.t==="mb"||c.t==="mc"){bonusRoll=c.t;busy=false;stt("✨ "+p.n+" : PRÉPARE-TOI À RELANCER (fais 6) !");lg("✨ "+p.n+" : PRÉPARE-TOI À RELANCER !");ban("🎲 RELANCE LE DÉ !");drw();if(p.ai)setTimeout(roll,1200);return}
-if(c.t==="pts")pt(p,c.v);
-else if(c.t==="arrow"){p.pos=Math.min(PATH.length-1,p.pos+1);jumpIdx=turn;landIdx=p.pos}
-else if(c.t==="key"){openP=true;lg("🔑 Prison ouverte !");ban("🔑 PRISON OUVERTE !")}
-else if(c.t==="poop"){p.pos=PATH.findIndex(function(x){return x.t==="key"});openP=true;lg("💩 -> 🔑 Prison ouverte !")}
-else if(c.t==="dep"){if(p.sh>0){p.sh--;lg("🛡️ Bouclier !")}else{p.pos=0;lg("↩️ Départ !")}}
-else if(c.t==="yy"&&p.yy){pt(p,150);lg("☯️ +150 pts !")}
-else if(c.t==="heart"){var a=(turn+1)%pls.length;p.al=a;pls[a].al=turn;lg("❤️ Alliance !")}
-else if(c.t==="shop"){if(!p.ai){$("s-pt").textContent=p.pt;$("mod-shp").classList.remove("hide");drw();return}else if(p.pt>=25){p.pt-=25;p.sh++}}
-else if(c.t==="fin"){over=true;busy=false;pt(p,200);lg("🏆 "+p.n+" GAGNE !");ban("🏆 VICTOIRE !");if(turn===0){me.d+=1;me.s+=Math.max(0,p.pt);sv()}drw();return}
-drw();setTimeout(nxt,1000);
-}
-function buy(t,c){var p=pls[turn];if(p.pt<c)return alert("Pas assez de points !");p.pt-=c;if(t==="sh")p.sh++;if(t==="pk")p.yy=true;if(t==="lk"&&turn===0){me.d+=.5;sv()}$("mod-shp").classList.add("hide");nxt()}
-$("b-sh").onclick=function(){buy("sh",25)};$("b-pk").onclick=function(){buy("pk",100)};$("b-lk").onclick=function(){buy("lk",250)};
-function nxt(){var pr=pls[turn].n;busy=false;jumpIdx=-1;bonusRoll=null;turn=(turn+1)%pls.length;stt("⏭️ Fin du tour de "+pr+" — 🎲 Au tour de "+pls[turn].n+" !");lg("⏭️ Fin du tour de "+pr+" — 🎲 Au tour de "+pls[turn].n+" !");ban("🎲 Au tour de "+pls[turn].n+" !");drw();if(!over&&pls[turn].ai)setTimeout(roll,1400)}
+$("breg").onclick=function(){var u=$("iu").value.trim(),p=$("ip").value.trim();if(!u||!p)return alert("Remplis tout !");ldC(function(){if(db[u])return alert("Pseudo pris !");me={n:u,p:p,g:false,d:0,s:0,a:"😎",f:"",b:"",ow:["😎"],fr:[],rq:[],cd:[],eq:null,av:[],pz:null};sv();shw("v2")})};
+$("blog").onclick=function(){var u=$("iu").value.trim(),p=$("ip").value.trim();ldC(function(){if(!db[u]||db[u].p!==p)return alert("Faux !");me=db[u];if(!me.fr)me.fr=[];if(!me.rq)me.rq=[];if(!me.cd)me.cd=[];if(!me.av)me.av=[];upM();shw("v2")})};
+$("bgst").onclick=function(){me={n:"Invité",g:true,d:0,s:0,a:"😎",f:"",b:"",ow:["😎"],fr:[],rq:[],cd:[],eq:null,av:[],pz:null};upM();shw("v2")};
+$("bout").onclick=function(){shw("v1")};$("bply").onclick=function(){$("mmd").classList.remove("hide")};
+$("badv").onclick=function(){var g=$("advg");g.innerHTML="";$("advr").textContent="";var td=Math.min(24,new Date().getDate());for(var i=1;i<=24;i++)(function(d){var c=document.createElement("div");var op=me.av.indexOf(d)>=0;c.className="aday"+(op?" op":"");c.textContent=op?"✅":"🎁"+d;c.onclick=function(){if(op)return;if(d!==td)return alert("Case du jour : "+td);me.av.push(d);if(Math.random()<0.05){if(me.cd.indexOf("xmas")<0)me.cd.push("xmas");$("advr").textContent="🎄 CARTE DE NOËL GAGNÉE !"}else{me.d+=0.25;$("advr").textContent="💎 +0.25 Diamant !"}sv();$("badv").onclick()};g.appendChild(c)})(i);$("madv").classList.remove("hide")};
+$("bcrd").onclick=function(){var l=$("crdl");l.innerHTML=me.cd.length?"":"Aucune carte";if(me.cd.indexOf("xmas")>=0){var b=document.createElement("button");b.className=me.eq==="xmas"?"grn":"gld";b.textContent=me.eq==="xmas"?"✅ Carte Noël Équipée":"🎄 Équiper Carte Noël (+50 pts)";b.onclick=function(){me.eq=me.eq==="xmas"?null:"xmas";sv();$("bcrd").onclick()};l.appendChild(b)}$("mcrd").classList.remove("hide")};
+$("bfrd").onclick=function(){ldC(function(){if(!me.g&&db[me.n]){me.rq=db[me.n].rq||[];me.fr=db[me.n].fr||[];upM()}var rl=$("rql");rl.innerHTML="";me.rq.forEach(function(r){var d=document.createElement("div");d.textContent=r+" ";var b=document.createElement("button");b.className="grn";b.textContent="✅";b.onclick=function(){me.rq=me.rq.filter(function(x){return x!==r});me.fr.push(r);if(db[r]){if(!db[r].fr)db[r].fr=[];db[r].fr.push(me.n)}sv();$("bfrd").onclick()};d.appendChild(b);rl.appendChild(d)});if(!me.rq.length)rl.textContent="Aucune demande";$("frl").textContent="Amis : "+(me.fr.join(", ")||"Aucun");$("mfrd").classList.remove("hide")})};
+$("bsrq").onclick=function(){var t=$("ifrd").value.trim();if(!t||t===me.n)return;ldC(function(){if(!db[t])return alert("Introuvable !");if(!db[t].rq)db[t].rq=[];if(db[t].rq.indexOf(me.n)<0)db[t].rq.push(me.n);svC();alert("Demande envoyée !");$("ifrd").value=""})};
+$("bcst").onclick=function(){$("cdm").textContent=me.d.toFixed(2);var avs=[{k:"😎",c:0},{k:"🦊",c:1},{k:"🐉",c:1},{k:"👑",c:2},{k:"🎅",c:2}],frs=[{k:"",t:"Base",c:0},{k:"f1",t:"Or 1💎",c:1},{k:"f2",t:"Bleu 2💎",c:2},{k:"f3",t:"Feu 3💎",c:3}],bgs=[{k:"",t:"Blanc",c:0},{k:"bg1",t:"Neige 1💎",c:1},{k:"bg2",t:"Or 2💎",c:2},{k:"bg3",t:"Nuit 3💎",c:3}];$("cav").innerHTML="";avs.forEach(function(x){var b=document.createElement("button");b.textContent=x.k+(x.c?" "+x.c+"💎":"");b.onclick=function(){if(me.ow.indexOf(x.k)>=0)me.a=x.k;else if(me.d>=x.c){me.d-=x.c;me.ow.push(x.k);me.a=x.k}else return alert("Pas assez de 💎");sv();$("bcst").onclick()};$("cav").appendChild(b)});$("cfr").innerHTML="";frs.forEach(function(x){var b=document.createElement("button");b.textContent=x.t;b.onclick=function(){if(!x.k||me.ow.indexOf(x.k)>=0)me.f=x.k;else if(me.d>=x.c){me.d-=x.c;me.ow.push(x.k);me.f=x.k}else return alert("Pas assez de 💎");sv();$("bcst").onclick()};$("cfr").appendChild(b)});$("cbg").innerHTML="";bgs.forEach(function(x){var b=document.createElement("button");b.textContent=x.t;b.onclick=function(){if(!x.k||me.ow.indexOf(x.k)>=0)me.b=x.k;else if(me.d>=x.c){me.d-=x.c;me.ow.push(x.k);me.b=x.k}else return alert("Pas assez de 💎");sv();$("bcst").onclick()};$("cbg").appendChild(b)});$("mcst").classList.remove("hide")};
+$("brnk").onclick=function(){ldC(function(){var a=Object.values(db).sort(function(x,y){return((y.d||0)*1e3+(y.s||0))-((x.d||0)*1e3+(x.s||0))});var rl=$("rnkl");rl.innerHTML="";a.forEach(function(x,i){var d=document.createElement("div");d.textContent="#"+(i+1)+" "+(x.a||"😎")+" "+x.n+" — "+(x.d||0).toFixed(2)+"💎 ("+(x.s||0)+"pts)";rl.appendChild(d)});$("mrnk").classList.remove("hide")})};
+$("bstp").onclick=function(){$("mstp").classList.remove("hide")};$("bpau").onclick=function(){me.pz={pls:pls,trn:trn,opn:opn,bon:bon};sv();cls("mstp");bsy=false;net="off";shw("v2")};$("bend").onclick=function(){me.pz=null;sv();cls("mstp");bsy=false;net="off";shw("v2")};$("bres").onclick=function(){var g=me.pz;pls=g.pls;trn=g.trn;opn=g.opn;bon=g.bon;me.pz=null;sv();ovr=false;bsy=false;net="off";shw("v3");drw()};
+$("bonl").onclick=function(){shw("v4")};$("blbk").onclick=function(){if(peer)peer.destroy();shw("v2")};
+$("bhst").onclick=function(){var cd=String(Math.floor(1000+Math.random()*9000));$("rcd").textContent=cd;$("hinf").classList.remove("hide");var cl=["#ef4444","#3b82f6","#22c55e","#f59e0b"],sp=me.eq==="xmas"?50:0;pls=[{n:me.n,ai:false,pos:0,pt:sp,sh:0,hf:0,yy:false,al:null,c:cl.at(0),a:me.a}];conns=[];net="host";slot=0;peer=new Peer("pr12-"+cd);peer.on("connection",function(c){if(pls.length>=4)return;conns.push(c);c.on("data",function(m){if(m.t==="join"){pls.push({n:m.n,ai:false,pos:0,pt:m.x?50:0,sh:0,hf:0,yy:false,al:null,c:cl.at(pls.length),a:m.a||"👤"});$("llst").textContent="Joueurs : "+pls.map(function(p){return p.n}).join(", ");conns.forEach(function(cn,idx){cn.send({t:"w",s:idx+1,pls:pls})})}else if(m.t==="roll"&&trn===m.s&&!bsy)roll()})})};
+$("bstonl").onclick=function(){if(pls.length<2)return alert("Attends un ami !");opn=false;ovr=false;bsy=false;trn=0;bon=null;conns.forEach(function(cn){cn.send({t:"st",pls:pls})});$("log").innerHTML="";dDice(6);$("st").textContent="🎮 Au tour de "+pls.at(0).n+" !";shw("v3");drw()};
+$("bjn").onclick=function(){var cd=$("icd").value.trim();if(cd.length!==4)return;net="cli";peer=new Peer();peer.on("open",function(){hConn=peer.connect("pr12-"+cd);hConn.on("open",function(){hConn.send({t:"join",n:me.n,a:me.a,x:me.eq==="xmas"})});hConn.on("data",function(m){if(m.t==="w"){slot=m.s;pls=m.pls}else if(m.t==="st"){pls=m.pls;opn=false;ovr=false;bsy=false;trn=0;bon=null;$("log").innerHTML="";dDice(6);$("st").textContent="🎮 Au tour de "+pls.at(0).n+" !";shw("v3");drw()}else if(m.t==="sy"){pls=m.pls;trn=m.trn;opn=m.opn;ovr=m.ovr;bon=m.bon;if(m.d)dDice(m.d);if(m.st)$("st").textContent=m.st;if(m.lg)lg(m.lg);drw()}})})};
+function syN(ex){if(net==="host"){var pk=Object.assign({t:"sy",pls:pls,trn:trn,opn:opn,ovr:ovr,bon:bon,st:$("st").textContent},ex||{});conns.forEach(function(cn){cn.send(pk)})}}
+var RAW=[{r:1,c:1,t:"go",i:"🚩",l:"GO",k:"c-go"},{r:1,c:2,t:"p",v:10,l:"+10"},{r:1,c:3,t:"p",v:-5,l:"-5"},{r:1,c:4,t:"p",v:5,l:"+5"},{r:1,c:5,t:"pp",i:"💩"},{r:1,c:6,t:"p",v:0,i:"🟢🔴"},{r:1,c:7,t:"mb",i:"📦",l:"?"},{r:1,c:8,t:"ar",i:"⬇️"},{r:2,c:1,t:"pr",i:"🔒",k:"c-pr"},{r:2,c:2,t:"ar",i:"⬆️"},{r:2,c:3,t:"p",v:5,l:"+5"},{r:2,c:4,t:"p",v:-10,l:"-10"},{r:2,c:5,t:"ky",i:"🔑",k:"c-ky"},{r:2,c:6,t:"p",v:20,l:"20"},{r:2,c:7,t:"mc",i:"🃏",l:"?"},{r:2,c:8,t:"p",v:30,i:"🏆"},{r:3,c:1,t:"p",v:10,l:"+10",k:"sep"},{r:3,c:2,t:"mc",i:"🃏",l:"?",k:"sep"},{r:3,c:3,t:"p",v:10,l:"+10",k:"sep"},{r:3,c:4,t:"p",v:10,l:"+10",k:"sep"},{r:3,c:5,t:"p",v:-20,l:"-20",k:"sep"},{r:3,c:6,t:"p",v:-5,l:"-5",k:"sep"},{r:3,c:7,t:"p",v:5,l:"+5",k:"sep"},{r:3,c:8,t:"pb",i:"🔵",k:"c-pb sep"},{r:4,c:1,t:"pb",i:"🔵",k:"c-pb"},{r:4,c:2,t:"p",v:-5,l:"-5"},{r:4,c:3,t:"p",v:-5,l:"-5"},{r:4,c:4,t:"dp",i:"↩️",l:"Départ",k:"c-dp"},{r:4,c:5,t:"p",v:0,i:"🚪",k:"c-dp"},{r:4,c:6,t:"dp",i:"↩️",l:"Départ",k:"c-dp"},{r:4,c:7,t:"p",v:-5,l:"-5"},{r:4,c:8,t:"p",v:-5,l:"-5"},{r:5,c:1,t:"po",i:"🔴",k:"c-po sep"},{r:5,c:2,t:"p",v:-5,l:"-5",k:"sep"},{r:5,c:3,t:"p",v:-5,l:"-5",k:"sep"},{r:5,c:4,t:"p",v:-10,l:"-10",k:"sep"},{r:5,c:5,t:"p",v:-50,l:"-50",k:"sep"},{r:5,c:6,t:"p",v:-10,l:"-10",k:"sep"},{r:5,c:7,t:"p",v:1,l:"+1",k:"sep"},{r:5,c:8,t:"sh",i:"🏠",k:"sep"},{r:6,c:1,t:"ar",i:"⬇️"},{r:6,c:2,t:"p",v:8,l:"+8"},{r:6,c:3,t:"p",v:-1,l:"-1"},{r:6,c:4,t:"p",v:1,l:"+1"},{r:6,c:5,t:"p",v:4,l:"4"},{r:6,c:6,t:"pn",i:"⚫",k:"c-pn"},{r:6,c:7,t:"mc",i:"🃏",l:"?"},{r:6,c:8,t:"p",v:20,l:"+20"},{r:7,c:1,t:"p",v:5,l:"+5"},{r:7,c:2,t:"mc",i:"🃏",l:"?"},{r:7,c:3,t:"ar",i:"➡️"},{r:7,c:4,t:"p",v:20,l:"+20"},{r:7,c:5,t:"p",v:20,l:"+20"},{r:7,c:6,t:"p",v:5,l:"+5"},{r:7,c:7,t:"p",v:5,l:"+5"},{r:7,c:8,t:"ar",i:"⬇️"},{r:8,c:1,t:"sh",i:"🏠",k:"c-or"},{r:8,c:2,t:"p",v:25,l:"+25",k:"c-ye"},{r:8,c:3,t:"p",v:25,l:"+25",k:"c-ye sepr"},{r:8,c:4,t:"ar",i:"⬇️"},{r:8,c:5,t:"pp",i:"💩"},{r:8,c:6,t:"p",v:-50,l:"-50"},{r:8,c:7,t:"mb",i:"📦",l:"?"},{r:8,c:8,t:"ar",i:"⬇️"},{r:9,c:1,t:"p",v:-5,l:"-5",k:"c-or"},{r:9,c:2,t:"p",v:25,l:"+25",k:"c-ye"},{r:9,c:3,t:"p",v:-50,l:"-50",k:"c-ye sepr"},{r:9,c:4,t:"ar",i:"➡️"},{r:9,c:5,t:"yy",i:"☯️"},{r:9,c:6,t:"p",v:20,l:"+20"},{r:9,c:7,t:"ar",i:"⬆️"},{r:9,c:8,t:"ar",i:"⬇️"},{r:10,c:1,t:"p",v:-5,l:"-5",k:"c-or"},{r:10,c:2,t:"p",v:-5,l:"-5",k:"c-or"},{r:10,c:3,t:"p",v:15,l:"+15",k:"c-bl sepr"},{r:10,c:4,t:"mc",i:"🃏",l:"?"},{r:10,c:5,t:"p",v:10,l:"+10"},{r:10,c:6,t:"p",v:3,l:"3"},{r:10,c:7,t:"po",i:"🔴",k:"c-po"},{r:10,c:8,t:"p",v:-5,l:"-5"},{r:11,c:1,t:"p",v:-10,l:"-10",k:"c-or"},{r:11,c:2,t:"pn",i:"⚫",k:"c-pn"},{r:11,c:3,t:"p",v:5,l:"+5",k:"c-bl sepr"},{r:11,c:4,t:"ht",i:"❤️"},{r:11,c:5,t:"p",v:-25,l:"-25"},{r:11,c:6,t:"p",v:100,l:"+100"},{r:11,c:7,t:"p",v:20,l:"+20"},{r:11,c:8,t:"p",v:-50,l:"-50"},{r:12,c:1,t:"p",v:20,l:"+20",k:"c-pu"},{r:12,c:2,t:"p",v:30,l:"+30",k:"c-pu"},{r:12,c:3,t:"p",v:50,l:"+50",k:"c-pu sepr"},{r:12,c:4,t:"dp",i:"↩️",l:"Départ",k:"c-dp"},{r:12,c:5,t:"mb",i:"📦",l:"?"},{r:12,c:6,t:"dp",i:"↩️",l:"Départ",k:"c-dp"},{r:12,c:7,t:"p",v:-100,l:"-100"},{r:12,c:8,t:"fn",i:"🏁",l:"FIN",k:"c-fin"}];
+var MAP=[];for(var r=1;r<=12;r++){var rw=RAW.filter(function(x){return x.r===r});rw.sort(function(a,b){return r%2?a.c-b.c:b.c-a.c});MAP=MAP.concat(rw)}
+function dDice(n){var m={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]},d=$("dice");d.innerHTML="";for(var i=0;i<9;i++){var s=document.createElement("div");if(m[n].indexOf(i)>=0){var p=document.createElement("div");p.className="dot"+(n===1||n===6?" r":"");s.appendChild(p)}d.appendChild(s)}$("dnum").textContent=n}
+$("bai").onclick=function(){go("ai")};$("bml").onclick=function(){go("ml")};
+function go(m){net="off";opn=false;ovr=false;bsy=false;trn=0;bon=null;var cl=["#ef4444","#3b82f6","#22c55e","#f59e0b"],sp=me.eq==="xmas"?50:0;pls=[];if(m==="ai"){pls.push({n:me.n,ai:false,pos:0,pt:sp,sh:0,hf:0,yy:false,al:null,c:cl.at(0),a:me.a},{n:"Bot 1",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl.at(1),a:"🤖"},{n:"Bot 2",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl.at(2),a:"👾"},{n:"Bot 3",ai:true,pos:0,pt:0,sh:0,hf:0,yy:false,al:null,c:cl.at(3),a:"🛸"})}else{var n=Math.min(4,Math.max(2,parseInt(prompt("Combien ? (2-4)","2"))||2));for(var i=0;i<n;i++)pls.push({n:i?prompt("Nom J"+(i+1),"J"+(i+1))||"J"+(i+1):me.n,ai:false,pos:0,pt:i?0:sp,sh:0,hf:0,yy:false,al:null,c:cl.at(i),a:i?"👤":me.a})}$("log").innerHTML="";dDice(6);$("st").textContent="🎮 Au tour de "+pls.at(0).n+" !";shw("v3");drw()}
+function drw(){var cur=pls.at(trn);$("gtr").textContent=cur.n;$("gpr").textContent=opn?"🔓 Ouverte":"🔒 Fermée";var can=!cur.ai&&!ovr&&!bsy;if(net!=="off"&&trn!==slot)can=false;var b=$("bdic");b.disabled=!can;b.textContent=bon?"🎲 RELANCER (Fais 6 !)":"🎲 Lancer ("+cur.n+")";if(bon)b.classList.add("pulse");else b.classList.remove("pulse");var gp=$("gpl");gp.innerHTML="";pls.forEach(function(p,i){var d=document.createElement("div");d.style.cssText="background:#fff;padding:4px 8px;border-radius:8px;border:3px solid "+(i===trn?"#d97706":p.c);d.textContent=p.a+" "+p.n+": "+p.pt+"pts | 🛡️"+p.sh+(p.yy?" | ☯️":"");gp.appendChild(d)});var g=$("board");g.innerHTML="";MAP.forEach(function(c,i){var d=document.createElement("div");d.className="cell "+(c.k||"");d.style.gridRow=c.r;d.style.gridColumn=c.c;var lb=document.createElement("div");if(c.i){var s1=document.createElement("span");s1.className="ic";s1.textContent=c.i;lb.appendChild(s1)}if(c.l){var s2=document.createElement("span");s2.className="tx";s2.textContent=c.l;lb.appendChild(s2)}d.appendChild(lb);var pws=document.createElement("div");pws.className="pawns";pls.forEach(function(p){if(p.pos===i){var pw=document.createElement("span");pw.className="pawn";pw.style.background=p.c;pw.textContent=p.a;pws.appendChild(pw)}});d.appendChild(pws);g.appendChild(d)})}
+function lg(t){var d=document.createElement("div");d.textContent=t;$("log").prepend(d)}function pt(p,v){p.pt+=v;if(p.al!==null)pls.at(p.al).pt+=v}
+$("bdic").onclick=function(){if(net==="cli"){if(trn===slot&&!bsy)hConn.send({t:"roll",s:slot});return}roll()};
+function roll(){if(ovr||bsy)return;bsy=true;drw();var p=pls.at(trn),d=Math.floor(Math.random()*6)+1;dDice(d);if(bon){var tp=bon;bon=null;var m="";if(tp==="mb"){if(d===6){m="📦 6 ! +1/4 💎";if(trn===0){me.d+=.25;sv()}}else m="📦 "+d+" (raté)"}if(tp==="mc"){if(d===6){p.hf+=.5;if(p.hf>=1){p.yy=true;m="🃏 Yin-Yang ☯️ !"}else m="🃏 1/2 Carte !"}else m="🃏 "+d+" (raté)"}lg(m);drw();syN({d:d,lg:m});setTimeout(nxt,900);return}var ms="🎲 "+p.n+" fait "+d+" !";lg(ms);syN({d:d,lg:ms});stp(p,d)}
+function stp(p,lf){if(lf<=0){res(p);return}var nx=p.pos+1;if(nx>=MAP.length){res(p);return}var pi=MAP.findIndex(function(x){return x.t==="pr"});if(!opn&&p.pos<pi&&nx>=pi){lg("🔒 Prison fermée !");res(p);return}p.pos=nx;drw();syN();var c=MAP.at(p.pos);if(c.t==="pb"||c.t==="po"||c.t==="pn"){for(var i=0;i<MAP.length;i++)if(MAP.at(i).t===c.t&&i!==p.pos){p.pos=i;lg("🌀 Portail !");drw();syN({lg:"🌀 Portail !"});break}}setTimeout(function(){stp(p,lf-1)},350)}
+function res(p){var c=MAP.at(p.pos);if(c.t==="mb"||c.t==="mc"){bon=c.t;bsy=false;$("st").textContent="✨ "+p.n+" : RELANCE (fais 6) !";lg($("st").textContent);drw();syN({lg:$("st").textContent,st:$("st").textContent});if(p.ai)setTimeout(roll,1000);return}if(c.t==="p")pt(p,c.v);else if(c.t==="ar")p.pos=Math.min(MAP.length-1,p.pos+1);else if(c.t==="ky"){opn=true;lg("🔑 Prison ouverte !")}else if(c.t==="pp"){p.pos=MAP.findIndex(function(x){return x.t==="ky"});opn=true;lg("💩 -> 🔑 !")}else if(c.t==="dp"){if(p.sh>0)p.sh--;else p.pos=0}else if(c.t==="yy"&&p.yy)pt(p,150);else if(c.t==="ht"){var a=(trn+1)%pls.length;p.al=a;pls.at(a).al=trn;lg("❤️ Alliance !")}else if(c.t==="sh"){if(!p.ai&&(net==="off"||trn===slot)){$("spt").textContent=p.pt;$("mshp").classList.remove("hide");drw();return}else if(p.pt>=25){p.pt-=25;p.sh++}}else if(c.t==="fn"){ovr=true;pt(p,200);lg("🏆 "+p.n+" GAGNE !");if(trn===0){me.d+=1;me.s+=Math.max(0,p.pt);sv()}drw();syN({lg:"🏆 "+p.n+" GAGNE !"});return}drw();syN();setTimeout(nxt,800)}
+function buy(t,c){var p=pls.at(trn);if(p.pt<c)return alert("Pas assez de points !");p.pt-=c;if(t==="sh")p.sh++;if(t==="pk")p.yy=true;if(t==="lk"&&trn===0){me.d+=.5;sv()}cls("mshp");nxt()}
+function nxt(){var pr=pls.at(trn).n;bsy=false;bon=null;trn=(trn+1)%pls.length;$("st").textContent="⏭️ Fin de "+pr+" — 🎲 Au tour de "+pls.at(trn).n+" !";lg($("st").textContent);drw();syN({lg:$("st").textContent,st:$("st").textContent});if(!ovr&&pls.at(trn).ai)setTimeout(roll,1100)}
 dDice(6);
-
 
